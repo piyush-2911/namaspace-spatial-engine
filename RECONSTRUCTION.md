@@ -8,7 +8,7 @@ From the repository root, with Python 3 installed:
 python -m http.server 8766 --bind 127.0.0.1 --directory docs
 ```
 
-Open http://127.0.0.1:8766/. `docs/` includes both approved models. The older `viewer/dist/` directory contains the benchmark model only.
+Open http://127.0.0.1:8766/. The Round 2 branch selects the own-capture living room. Historical benchmark assets and `viewer/dist/` are development archives, not original capture evidence. Use `tools/package_web.py` for a clean capture-specific package. See the [Round 2 handoff](documentation/ROUND2_IMPLEMENTATION.md).
 
 No raw video or extracted input frames are bundled. See `test/README.md` for official download links and local input setup.
 
@@ -70,4 +70,4 @@ This command does not publish anything. The deployed site serves `docs/` on `mai
 
 The submitted 20k smartphone run completed with 198/220 registered frames and 770,025 Gaussians. A separate 30k continuation brought only a small metric improvement and is not the deployed model. These historical results are not a guarantee for new footage.
 
-Input frames are no longer bundled; this documentation does not claim a fresh GPU reconstruction test. The viewer supports free flight, not collision avoidance. POI search, optimal path planning and AR remain future work.
+Input frames are no longer bundled; this documentation does not claim a fresh GPU reconstruction test. The Round 2 viewer adds POI search/editing and graph-optimal routing with collision checks on supplied grids. The living-room draft has no clear floor cells, so real-room walking still requires better captured geometry. AR remains future work.

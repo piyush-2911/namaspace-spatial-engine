@@ -1,6 +1,8 @@
 # NamaSpace
 
-Indoor video reconstruction and a browser-based Gaussian splat viewer for the Namma Space competition. Includes the Tanks and Temples Meetingroom benchmark and an approved smartphone living-room reconstruction. The meeting room is the default scene.
+Indoor video reconstruction and a browser-based Gaussian splat viewer for the Namma Space competition. The Round 2 development viewer defaults to the owner's living-room capture, with editable POIs, indexed search, a position map and a routing engine. Real-room walking still needs better floor geometry and measurements. This branch has not been deployed.
+
+Read the [Round 2 implementation and teammate handoff](documentation/ROUND2_IMPLEMENTATION.md) for status, tests and the next-capture workflow. Historical benchmark data remains in the repository, but the clean website packager excludes its models; it must not be used as Round 2 capture evidence.
 
 ## Round 2 team plan
 
@@ -39,7 +41,7 @@ Follow [RECONSTRUCTION.md](RECONSTRUCTION.md) for the Kaggle setup, input requir
 
 The sample reconstruction registered 370 frames. Training used 10,000 steps at 1280×720 on one T4, producing 805,616 Gaussians. Mean evaluation PSNR was 23.97 dB and SSIM 0.859. Evaluation views were held out of photometric training but used in COLMAP camera/seed estimation.
 
-The viewer supports free flight, not collision-aware walking. Chair geometry and fine details remain blurry from some angles. Compact assets omit higher-order view-dependent colour. POI search, path planning and AR navigation are not implemented yet.
+The figures above are historical benchmark results, not Round 2 own-capture measurements. The development viewer now includes POI search, grid collision checks and route playback. The current own-capture map has zero clear cells after conservative clearance, so walking cannot be demonstrated there yet. Blur and incomplete surfaces remain; compact assets omit higher-order view-dependent colour. AR is not implemented.
 
 ## Attribution
 

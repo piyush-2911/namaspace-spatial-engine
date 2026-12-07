@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import {validateNavigation,validatePois,searchPois,project,world,cellAt,clearCell,center,segmentClear,findRoute,distance} from './spatial.mjs';
+import {validateNavigation,validatePois,createPoiIndex,project,world,cellAt,clearCell,center,segmentClear,findRoute,distance} from './spatial.mjs';
 const $=id=>document.getElementById(id);
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o;};
 export async function setupSpatial({camera,viewer,config,clearInput,onCameraChange}){
   let nav=null,pois=[],selected=null,draft=null,picking=false,choosingStart=false,route=null,following=false,routeIndex=0,currentFloor='',lastMap=0,noticeTimer;
   const key='namaspace:'+config.sha256+':round2';
+  let poiIndex=createPoiIndex([]);
   const markers=new Map(), map=$('minimap'),ctx=map.getContext('2d'),mapImages=new Map();
   const line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xd0f297,depthTest:false}));
   const overlay=new THREE.Scene();
@@ -40,12 +41,12 @@ export async function setupSpatial({camera,viewer,config,clearInput,onCameraChan
   }
   function rebuildMarkers(){for(const b of markers.values())b.remove();markers.clear();for(const p of pois){const b=document.createElement('button');b.className='poi-marker';b.textContent=p.name;b.setAttribute('aria-label','Select '+p.name);b.onclick=()=>choose(p.id);$('markers').append(b);markers.set(p.id,b);}}
   function refreshResults(){
-    const found=searchPois(pois,$('search').value,$('floor-filter').value,$('category-filter').value);$('poi-results').replaceChildren();$('result-count').textContent=found.length?`${found.length} ${found.length===1?'place':'places'}`:'No matching places. Try a different name or clear the filters.';
+    const found=poiIndex.search($('search').value,$('floor-filter').value,$('category-filter').value);$('poi-results').replaceChildren();$('result-count').textContent=found.length?`${found.length} ${found.length===1?'place':'places'}`:'No matching places. Try a different name or clear the filters.';
     for(const p of found){const b=document.createElement('button');b.classList.toggle('active',p.id===selected);const title=document.createElement('span'),meta=document.createElement('small');title.textContent=p.name;meta.textContent=`${p.category} · ${floor(p.floor)?.name||p.floor}`;b.append(title,meta);b.onclick=()=>choose(p.id);$('poi-results').append(b);}
   }
   function refresh(){
     const previous=$('category-filter').value;$('category-filter').replaceChildren(option('','All categories'));for(const c of [...new Set(pois.map(p=>p.category))].sort())$('category-filter').append(option(c,c));if([...$('category-filter').options].some(o=>o.value===previous))$('category-filter').value=previous;
-    rebuildMarkers();refreshResults();$('export-pois').disabled=false;
+    poiIndex=createPoiIndex(pois);rebuildMarkers();refreshResults();$('export-pois').disabled=false;
     const p=pois.find(p=>p.id===selected);$('poi-detail').hidden=!p;if(p){$('poi-title').textContent=p.name;$('poi-meta').textContent=`${p.category} · ${floor(p.floor)?.name||p.floor}${p.destination?' · Walking destination assigned':' · No walking destination yet'}`;}
   }
   function choose(id){selected=id;clearRoute();tab('explore');refresh();const p=pois.find(p=>p.id===id);if(p&&floor(p.floor))$('map-floor').value=p.floor;}
@@ -54,7 +55,8 @@ export async function setupSpatial({camera,viewer,config,clearInput,onCameraChan
     route=null;following=false;routeIndex=0;line.geometry.dispose();line.geometry=new THREE.BufferGeometry();line.visible=false;
     $('route-status').textContent=message;$('follow-route').disabled=true;$('follow-route').textContent='Walk route';$('cancel-route').disabled=true;
   }
-  function stop(){following=false;$('follow-route').textContent='Walk route';picking=false;choosingStart=false;document.body.classList.remove('picking');}
+  function pauseRoute(){if(following){following=false;$('follow-route').textContent='Resume walking';$('route-status').textContent=$('route-status').textContent.replace('Following route','Paused');}}
+  function stop(){pauseRoute();picking=false;choosingStart=false;document.body.classList.remove('picking');}
   function cameraChanged(){camera.updateMatrixWorld(true);onCameraChange();}
   function reset(){stop();clearRoute();$('movement-mode').value='fly';}
   $('view-poi').onclick=()=>{const p=pois.find(p=>p.id===selected);if(!p)return;reset();camera.position.fromArray(p.viewPosition);camera.up.fromArray(floor(p.floor)?.up||config.up);camera.lookAt(new THREE.Vector3(...p.viewTarget));currentFloor=p.floor;clearInput();cameraChanged();notify('Moved to saved viewpoint. This is a view jump, not a walking route.');};
@@ -89,7 +91,7 @@ export async function setupSpatial({camera,viewer,config,clearInput,onCameraChan
     $('route-status').textContent=`${p.name} · ${distanceLabel(result.distance)} · ${nav.status==='draft'?'draft geometry; verify before use':'reviewed map'}. Shortest path on this grid.`;$('follow-route').disabled=false;$('cancel-route').disabled=false;
   }
   $('navigate-poi').onclick=plan;$('cancel-route').onclick=()=>clearRoute();
-  $('follow-route').onclick=()=>{if(!route)return;following=!following;clearInput();$('follow-route').textContent=following?'Pause walking':'Walk route';};
+  $('follow-route').onclick=()=>{if(!route)return;if(following){pauseRoute();return;}following=true;clearInput();$('follow-route').textContent='Pause walking';};
   $('movement-mode').onchange=()=>{stop();if($('movement-mode').value==='walk'){const f=activeFloor(),p=camera.position.toArray();if(!f||!clearCell(f,...cellAt(f,p))){$('movement-mode').value='fly';notify('This position has no clear walking floor. Choose a valid start on the map.');return;}camera.position.fromArray(world(f,...project(f,p).slice(0,2),f.eyeHeight));camera.up.fromArray(f.up);cameraChanged();}clearRoute();};
   $('set-start').onclick=()=>{choosingStart=true;picking=false;notify('Click a green clear-floor cell on the map to set your walking start.');};
   function mapTransform(f){const scale=Math.min((map.width-24)/f.width,(map.height-24)/f.height);return {scale,left:(map.width-f.width*scale)/2,top:(map.height-f.height*scale)/2};}

@@ -61,12 +61,23 @@ export function validatePois(data,sceneId,nav){
   return data;
 }
 const normalize=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-export function searchPois(pois,query='',floor='',category=''){
-  const tokens=normalize(query).split(/\s+/).filter(Boolean);
-  return pois.filter(p=>(!floor||p.floor===floor)&&(!category||p.category===category))
-    .map(p=>{const name=normalize(p.name),text=normalize([p.name,...p.aliases,p.category,p.floor].join(' '));return {p,score:tokens.every(t=>text.includes(t))?(name===normalize(query)?100:tokens.reduce((s,t)=>s+(name.startsWith(t)?10:name.includes(t)?5:1),0)):-1};})
-    .filter(x=>x.score>=0).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name)).map(x=>x.p);
+export function createPoiIndex(pois){
+  const rows=pois.map(p=>({p,name:normalize(p.name),text:normalize([p.name,...p.aliases,p.category,p.floor].join(' '))})),postings=new Map();
+  rows.forEach((row,i)=>{for(let j=0;j<=row.text.length-3;j++){const gram=row.text.slice(j,j+3);if(!postings.has(gram))postings.set(gram,new Set());postings.get(gram).add(i);}});
+  return {search(query='',floor='',category=''){
+    const normalized=normalize(query),tokens=normalized.split(/\s+/).filter(Boolean);let candidates=null;
+    for(const token of tokens)for(let j=0;j<=token.length-3;j++){
+      const matches=postings.get(token.slice(j,j+3))||new Set();
+      candidates=candidates===null?new Set(matches):new Set([...candidates].filter(i=>matches.has(i)));
+      if(!candidates.size)return [];
+    }
+    const eligible=candidates===null?rows:[...candidates].map(i=>rows[i]);
+    return eligible.filter(({p,text})=>(!floor||p.floor===floor)&&(!category||p.category===category)&&tokens.every(t=>text.includes(t)))
+      .map(({p,name})=>({p,score:name===normalized?100:tokens.reduce((s,t)=>s+(name.startsWith(t)?10:name.includes(t)?5:1),0)}))
+      .sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name)).map(x=>x.p);
+  }};
 }
+export function searchPois(pois,query='',floor='',category=''){return createPoiIndex(pois).search(query,floor,category);}
 class Heap{
   constructor(){this.a=[];}
   push(v){let i=this.a.push(v)-1;while(i){const p=(i-1)>>1;if(this.a[p].priority<=v.priority)break;this.a[i]=this.a[p];i=p;}this.a[i]=v;}

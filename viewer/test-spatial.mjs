@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateNavigation,validatePois,searchPois,world,project,cellAt,center,clearCell,segmentClear,findRoute,distance} from '../docs/spatial.mjs';
+import {validateNavigation,validatePois,searchPois,createPoiIndex,world,project,cellAt,center,clearCell,segmentClear,findRoute,distance} from '../docs/spatial.mjs';
 const makeFloor=(id,cells,origin=[0,0,0])=>({id,name:id,origin,axisX:[1,0,0],axisZ:[0,0,1],up:[0,1,0],min:[0,0],cellSize:1,width:cells[0].length,height:cells.length,cells,eyeHeight:1.6,bodyRadius:.2});
 const navOf=floors=>({version:1,sceneId:'test-fixture',units:'reconstruction units',metersPerUnit:null,status:'draft',floors,links:[]});
 const endpoint=(x,z,floor='ground')=>({floor,x,z});
@@ -41,6 +41,10 @@ for(let test=0;test<40;test++){
 }
 const p={id:'tv',name:'TV wall',category:'Furniture',floor:'living',aliases:['Television','screen'],position:[0,0,0],viewPosition:[1,1,1],viewTarget:[0,0,0],destination:null};
 assert.equal(searchPois([p],'television')[0].id,'tv');assert.equal(searchPois([p],'TV WALL')[0].id,'tv');assert.equal(searchPois([p],'missing').length,0);assert.equal(searchPois([p],'','other').length,0);
+const indexed=createPoiIndex([p,{...p,id:'cafe',name:'Café corner',category:'Room',aliases:['Coffee counter']}]);
+assert.equal(indexed.search('cafe')[0].id,'cafe');assert.equal(indexed.search('offee count')[0].id,'cafe');
+assert.equal(indexed.search('co','living','Room')[0].id,'cafe');assert.equal(indexed.search('coffee','living','Furniture').length,0);
+assert.equal(indexed.search('screen wall')[0].id,'tv');assert.equal(indexed.search('').length,2);
 validatePois({version:1,sceneId:'s',pois:[p]},'s',null);
 assert.throws(()=>validatePois({version:1,sceneId:'s',pois:[p,p]},'s',null),/unique/);
 assert.throws(()=>validatePois({version:1,sceneId:'s',pois:[{...p,position:[NaN,0,0]}]},'s',null),/coordinates/);
