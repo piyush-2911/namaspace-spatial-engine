@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "sceneId": "9350e5b42c6ec90f3ad213359768cddab3b8e590daeffba285e7974d06eeca6b",
+  "pois": [
+    {
+      "id": "view-0",
+      "name": "Room overview",
+      "category": "Viewpoint",
+      "floor": "living",
+      "aliases": [
+        "living room"
+      ],
+      "position": [
+        -0.48937616910576176,
+        -0.1636681304696463,
+        3.302702334113585
+      ],
+      "viewPosition": [
+        -0.6905461218559678,
+        -0.4565568910363577,
+        4.237446572967039
+      ],
+      "viewTarget": [
+        -0.48937616910576176,
+        -0.1636681304696463,
+        3.302702334113585
+      ],
+      "destination": null
+    },
+    {
+      "id": "view-1",
+      "name": "TV wall",
+      "category": "Viewpoint",
+      "floor": "living",
+      "aliases": [
+        "living room"
+      ],
+      "position": [
+        -3.9098288245337636,
+        -0.031240450179099395,
+        -0.372569287593441
+      ],
+      "viewPosition": [
+        -3.9819002128976018,
+        0.02880125310468738,
+        -1.368159914786892
+      ],
+      "viewTarget": [
+        -3.9098288245337636,
+        -0.031240450179099395,
+        -0.372569287593441
+      ],
+      "destination": null
+    },
+    {
+      "id": "view-2",
+      "name": "Across the room",
+      "category": "Viewpoint",
+      "floor": "living",
+      "aliases": [
+        "living room"
+      ],
+      "position": [
+        0.4826519756596299,
+        0.45577288923443765,
+        -3.8188933004076424
+      ],
+      "viewPosition": [
+        1.4747077493946763,
+        0.39274364469231576,
+        -3.9277629349763337
+      ],
+      "viewTarget": [
+        0.4826519756596299,
+        0.45577288923443765,
+        -3.8188933004076424
+      ],
+      "destination": null
+    }
+  ]
+}

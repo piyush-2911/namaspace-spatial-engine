@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../docs/"><title>Round 2 UI test fixture</title><link rel="stylesheet" href="round2.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body><p>Loading test fixture</p><script type="module">
+// Development-only fixture. No reconstructed/hand-built room is rendered.
+// Not part of docs/ or any packaged submission. Tests the actual UI controller.
+import * as THREE from 'three';
+import {setupSpatial} from './round2.mjs';
+const html=await (await fetch('./index.html')).text();
+const parsed=new DOMParser().parseFromString(html,'text/html');
+parsed.querySelectorAll('script').forEach(s=>s.remove());document.body.replaceChildren(...parsed.body.childNodes);
+document.querySelector('h1').textContent='Routing test fixture';
+document.querySelector('.note').textContent='Synthetic algorithm test only. This is not a captured room or submission scene.';
+document.querySelector('#loading').hidden=true;
+const output=document.createElement('output');output.id='test-position';output.style.cssText='position:fixed;top:85px;left:380px;background:#000;padding:10px;z-index:10';document.body.append(output);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,100);camera.position.set(.5,1.6,.5);camera.lookAt(4.5,1.6,4.5);camera.updateMatrixWorld(true);
+const viewer={threeScene:new THREE.Scene()};
+const config={sha256:'synthetic-ui-fixture-v1',up:[0,1,0],movementScale:4,navigation:'../viewer/fixtures/navigation.json',pois:'../viewer/fixtures/pois.json'};
+const controller=await setupSpatial({camera,viewer,config,clearInput(){},onCameraChange(){camera.updateMatrixWorld(true);}});
+let last=performance.now();function tick(time){controller.update(Math.min((time-last)/1000,.05),time);last=time;output.textContent='Camera '+camera.position.toArray().map(v=>v.toFixed(2)).join(', ');requestAnimationFrame(tick);}requestAnimationFrame(tick);
+</script></body></html>

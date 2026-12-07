@@ -12,6 +12,8 @@ parser.add_argument('--splat', type=Path, required=True)
 parser.add_argument('--cameras', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--title', default='Reconstructed room')
+parser.add_argument('--navigation', type=Path, help='Optional navigation JSON matching this splat hash')
+parser.add_argument('--pois', type=Path, help='Optional POI JSON matching this splat hash')
 args = parser.parse_args()
 assert not args.output.exists(), 'Choose a new output directory; overwriting is disabled.'
 data = args.splat.read_bytes()
@@ -35,19 +37,10 @@ fy = float(cameras['intrinsics'][0][1][1])
 assert fy > 0 and cameras['height'] > 0
 source = Path(__file__).resolve().parents[1] / 'docs'
 args.output.mkdir(parents=True)
-for name in ['app.js', 'index.html', 'style.css', 'layout.css', 'movement-input.js', 'credits.txt']:
+for name in ['app.js', 'index.html', 'round2.css', 'round2.mjs', 'spatial.mjs', 'movement-input.js', 'credits.txt']:
     shutil.copy2(source / name, args.output / name)
 shutil.copytree(source / 'vendor', args.output / 'vendor')
-# Keep one scene in the standalone preview. Public deployment remains untouched.
-index = (args.output / 'index.html').read_text(encoding='utf-8')
-start = index.index('<nav class="scene-switcher"')
-end = index.index('</nav>', start) + len('</nav>')
-index = index[:start] + index[end:]
-(args.output / 'index.html').write_text(index, encoding='utf-8')
-app = (args.output / 'app.js').read_text(encoding='utf-8')
-import re
-app = re.sub(r"const scenePath=.*?;", "const scenePath='./scene.json';", app, count=1)
-(args.output / 'app.js').write_text(app, encoding='utf-8')
+# Copy only this capture, never archived benchmark assets.
 assets = args.output / 'assets'; assets.mkdir()
 parts = []
 for i, offset in enumerate(range(0, len(data), 8 * 1024 * 1024)):
@@ -59,5 +52,11 @@ scene = {'name': args.title, 'title': args.title, 'captureLabel': 'Reconstructio
          'up': up.tolist(), 'views': views, 'movementScale': scale / 5.66,
          'fov': math.degrees(2 * math.atan(cameras['height'] / (2 * fy))),
          'sha256': hashlib.sha256(data).hexdigest()}
+for key, supplied in [('navigation',args.navigation),('pois',args.pois)]:
+    if supplied:
+        payload=json.loads(supplied.read_text(encoding='utf-8'))
+        assert payload.get('sceneId')==scene['sha256'], f'{key} does not match the supplied splat'
+        filename=f'{key}.json'; scene[key]=filename
+        (args.output/filename).write_text(json.dumps(payload),encoding='utf-8')
 (args.output / 'scene.json').write_text(json.dumps(scene, indent=2), encoding='utf-8')
 print(f'Packaged {scene["gaussians"]:,} Gaussians into {args.output}. Serve this directory over HTTP.')

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createMovementInput} from './dist/movement-input.js';
+import {createMovementInput} from '../docs/movement-input.js';
 const win=new EventTarget(), doc=new EventTarget(), viewport={focus(){doc.activeElement=this;}};
 const button=new EventTarget();button.dataset={move:'KeyS'};button.setPointerCapture=()=>{};
 const input=createMovementInput(win,doc,viewport,[button],()=>true);

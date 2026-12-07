@@ -1,0 +1,1 @@
+{"version":1,"sceneId":"synthetic-ui-fixture-v1","pois":[{"id":"goal","name":"Test destination","category":"Test","floor":"ground","aliases":["goal"],"position":[4.5,0,4.5],"viewPosition":[4.5,1.6,4.5],"viewTarget":[2,1.6,2],"destination":{"floor":"ground","position":[4.5,0,4.5]}}]}

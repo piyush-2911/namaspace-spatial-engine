@@ -1,73 +1,64 @@
 {
-  "name": "Meetingroom sample",
-  "bytes": 25779712,
+  "name": "Living room",
+  "title": "Your living room.",
+  "captureLabel": "Own capture",
+  "note": "Smartphone capture reconstructed with 3D Gaussian Splatting. Some blur and incomplete surfaces remain.",
+  "bytes": 24640800,
   "parts": [
-    "assets/room-0.bin",
-    "assets/room-1.bin",
-    "assets/room-2.bin",
-    "assets/room-3.bin"
+    "living/capture-3/room-0.bin",
+    "living/capture-3/room-1.bin",
+    "living/capture-3/room-2.bin"
   ],
-  "gaussians": 805616,
+  "gaussians": 770025,
   "up": [
-    0.051500171878475394,
-    -0.9982470173208721,
-    -0.029165471134031642
+    0.023642797473600406,
+    -0.9890945263570008,
+    -0.14537206078969403
   ],
   "views": [
     {
-      "label": "Main room",
+      "label": "Room overview",
       "position": [
-        -3.0653782868219763,
-        -0.15364281260798412,
-        -1.807170104511726
+        -0.6905461218559678,
+        -0.4565568910363577,
+        4.237446572967039
       ],
       "target": [
-        -2.577510812266007,
-        -0.14040204589645106,
-        -0.9343528266034009
+        -0.48937616910576176,
+        -0.1636681304696463,
+        3.302702334113585
       ]
     },
     {
-      "label": "Window side",
+      "label": "TV wall",
       "position": [
-        2.677130252632906,
-        0.06176188153337054,
-        0.05391128118081886
+        -3.9819002128976018,
+        0.02880125310468738,
+        -1.368159914786892
       ],
       "target": [
-        1.9558231537673971,
-        0.06737824932794384,
-        -0.6386812800641457
+        -3.9098288245337636,
+        -0.031240450179099395,
+        -0.372569287593441
       ]
     },
     {
-      "label": "Across the tables",
+      "label": "Across the room",
       "position": [
-        0.31650938179144356,
-        -0.01943390864760389,
-        4.621974327071077
+        1.4747077493946763,
+        0.39274364469231576,
+        -3.9277629349763337
       ],
       "target": [
-        -0.40626548145165947,
-        -0.15903904337317457,
-        3.945138372881776
-      ]
-    },
-    {
-      "label": "Ceiling detail",
-      "position": [
-        0.465163204164089,
-        -0.041578992684393405,
-        -1.9091569397469998
-      ],
-      "target": [
-        0.3066290200658453,
-        -0.4480586791830354,
-        -2.808957597973013
+        0.4826519756596299,
+        0.45577288923443765,
+        -3.8188933004076424
       ]
     }
   ],
-  "fov": 50.19539306401914,
-  "movementScale": 1.0,
-  "sha256": "4eedb9abd301fa3acd7ccabb4a1edd45f4a1720ff4dc1dc172c1a7796b46c54c"
+  "fov": 52.65999357822506,
+  "movementScale": 0.9767718919002781,
+  "sha256": "9350e5b42c6ec90f3ad213359768cddab3b8e590daeffba285e7974d06eeca6b",
+  "navigation": "living/capture-3/navigation.json",
+  "pois": "living/capture-3/pois.json"
 }
